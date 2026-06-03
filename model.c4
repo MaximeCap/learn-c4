@@ -1,0 +1,71 @@
+specification {
+  element actor {
+    style {
+      shape person
+    }
+  }
+
+  element system
+  element container
+  element component
+}
+
+model {
+  user = actor 'Utilisateur'
+
+  learning = system 'Application de demo' {
+    web = container 'Interface web' {
+      description 'Permet a l utilisateur de consulter et modifier les donnees'
+      technology 'React'
+    }
+
+    api = container 'API backend' {
+      description 'Expose les operations metier'
+      technology 'Node.js'
+
+      catalog = component 'Catalogue'
+    }
+
+    security = system 'Systeme d\'authentification et de permissions' {
+      auth = container 'Auth'
+      permissions = container 'Permissions'
+
+    }
+
+    db = container 'Base de donnees' {
+      technology 'PostgreSQL'
+      style {
+        shape storage
+      }
+    }
+  }
+
+  user -> learning.web 'utilise'
+  learning.web -> learning.api 'appelle'
+  learning.api -> learning.security 'Authentifie les utilisateur'
+
+  learning.security.auth -> learning.db 'lit les utilisateurs'
+  learning.security.permissions -> learning.db 'lit les authorisations des utilisateurs'
+
+  learning.api.catalog -> learning.db 'lit/ecrit les donnees'
+}
+
+views {
+  view index {
+    title 'Vue contexte'
+    include *
+    autoLayout LeftRight
+  }
+
+  view containers of learning {
+    title 'Vue containers'
+    include *
+    autoLayout LeftRight
+  }
+
+  view backend of learning.api {
+    title 'Vue composants backend'
+    include *
+    autoLayout LeftRight
+  }
+}
